@@ -1,0 +1,14 @@
+work/
+*.pt
+*.npz
+*.tif
+*.pyc
+*.egg-info/
+*.log
+__pycache__/
+.venv/
+.pytest_cache/
+.env*
+node_modules/
+dist/
+.DS_Store
