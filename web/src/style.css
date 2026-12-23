@@ -29,7 +29,10 @@ select{padding:8px 25px 8px 26px;font-size:1.04rem;appearance:none;font-weight:6
 .historical{font-size:.9rem;color:var(--muted);gap:7px;border-left:1px solid var(--line);padding-left:18px}
 .export{margin-left:auto;border:1px solid #c8d5dc;border-radius:7px;font-size:.9rem;padding:9px 14px}
 .export:hover,.iconButton:hover,.tools button:hover,.lightSwitch button:hover,.switch button:hover{background:#ecf3f6}
-.explorer{display:grid;grid-template-columns:minmax(0,1fr) clamp(385px,31vw,485px);height:calc(100dvh - 170px);min-height:548px;flex:none;grid-template-rows:minmax(0,1fr)}
+.benchmark{display:flex;flex-wrap:wrap;justify-content:space-between;gap:3px 20px;padding:10px 30px;font-size:.875rem;line-height:1.4;background:#e4f3f1;color:#18494b;border-bottom:1px solid #cee3df}
+.floodError{background:#fff2e9;border-left:3px solid #d54c2d;color:#71341e;font-size:.9rem;line-height:1.4;margin-top:6px;padding:9px 12px}
+.explorer{display:grid;grid-template-columns:minmax(0,1fr) clamp(385px,31vw,485px);min-height:520px;flex:1 0 0;grid-template-rows:minmax(0,1fr)}
+#root:has(.explorer){height:100dvh}
 .mapArea{position:relative;background:#142936;isolation:isolate;overflow:hidden}
 .leaf{position:absolute;inset:0;z-index:0;background-color:#142936;background-image:linear-gradient(#8da8ad10 1px,transparent 1px),linear-gradient(90deg,#8da8ad10 1px,transparent 1px);background-size:40px 40px}
 .photo{filter:saturate(.75) brightness(.83) contrast(1.06)}
@@ -123,7 +126,7 @@ dialog article{padding:29px}
 dialog h2{font-size:1.6rem;margin:14px 0}
 dialog footer{padding-bottom:0;border-top:1px solid var(--line)}
 @media(max-height:820px) and (min-width:851px){
- header{height:58px}.toolbar{height:60px}.explorer{height:calc(100dvh - 154px)}
+ header{height:58px}.toolbar{height:60px}
  aside section{padding:15px 22px}.impact{margin:6px 0}.impact strong{font-size:3rem}
  .bartext{margin:5px 0 7px}.statrow{padding:4px 0}.compare{margin-top:8px}
  .ranking{padding-top:15px}.rows button{padding:10px 9px}.tablehead{margin-top:12px}
@@ -136,7 +139,9 @@ dialog footer{padding-bottom:0;border-top:1px solid var(--line)}
  header{height:59px;padding:0 16px;gap:20px}
  nav{gap:18px}nav button,.method{font-size:.88rem}
  .toolbar{height:58px;gap:8px;padding:0 16px}
- .explorer{display:block;height:auto;min-height:0}
+ .benchmark{padding:9px 16px;font-size:.83rem;gap:5px}
+ #root:has(.explorer){height:auto}
+ .explorer{display:block;flex:none;min-height:0}
  .mapArea{height:clamp(410px,67vw,610px)}
  aside{overflow:visible;border:0}
  .ranking,.summary{padding:21px}

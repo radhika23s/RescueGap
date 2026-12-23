@@ -2,6 +2,8 @@
 
 The experiment compares two versions of the same road network. One removes road segments predicted to be flooded. The other removes segments annotated as flooded by SpaceNet. Differences between the two isolate the downstream effect of road classification errors under a fixed set of assumptions. Neither version establishes whether a specific vehicle could pass.
 
+**“Cut off” means losing every road path to the tile edge.** Only buildings with a path before the flood count. The benchmark does not measure access to a hospital. On the Louisiana test, isolation recall was **21.8%**. The building-flood baseline scored higher on F1 than the road graph (38.1% versus 31.8%).
+
 ## Prior work and scope
 
 | Work | Existing capability | Focus of this project |
@@ -24,6 +26,10 @@ Road criticality, paired-image segmentation and scenario testing are established
 7. Test pairs separately. A pair appears only when it restores at least one building that neither road restores on its own. The explorer lists up to twelve such pairs, ranked by total gain. Closures flip open roads one at a time to reveal potential additional losses. Each experiment begins from its original network.
 
 ## What the numbers mean
+
+On [tile 2-18-60](../examples/2-18-60.geojson), the model flagged 41 of 77 eligible buildings as isolated. It classified 16 of those 41 as dry. SpaceNet marks all 77 as flooded and the graph using the road labels isolates all 77. The 16 are building flood classification errors. The 36 missed access losses involve different buildings.
+
+In the exported building properties, `predicted` and `reference` describe flooding. The graph computes `isolated` and `reference_isolated` from road conditions. Changing a building's flood flag alone cannot change a road path.
 
 In Louisiana, 2,298 of 2,717 building records were eligible. Of the 664 reference-isolated records, **82 were annotated dry**. Only eight of the 664 had an attached road still open in the reference network. The other 656 lost access directly under the attached-road rule. This assumption dominates the outcome. A dry building can still be next to a flooded road.
 

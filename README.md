@@ -2,11 +2,13 @@
 
 [![Build and tests](https://github.com/radhika23s/RescueGap/actions/workflows/checks.yml/badge.svg)](https://github.com/radhika23s/RescueGap/actions/workflows/checks.yml)
 
-**Can a building stay dry and still lose road access?** RescueGap compares satellite images before and after a flood, estimates which mapped roads are flooded, and tests which buildings lose a path out of the area. It also shows how a single incorrect road prediction can change the answer.
+RescueGap compares satellite images before and after a flood, then simulates what happens when flooded roads close. **“Cut off” means a building had a road path to the tile edge before the flood and has none left in the simulation.** The benchmark does not check routes to hospitals or travel beyond the image.
+
+**Louisiana test recall was 21.8%.** The road graph detected 145 of the 664 buildings cut off in the simulation based on SpaceNet road labels. A simple baseline that flags every predicted flooded building as cut off scored **higher F1 (38.1%)** than the road graph **(31.8%)**.
 
 [Download the offline explorer](https://github.com/radhika23s/RescueGap/raw/refs/heads/main/demo/RescueGap.html) · [Watch the two-minute walkthrough](https://github.com/radhika23s/RescueGap/raw/refs/heads/main/demo/RescueGap_Walkthrough.mp4) · [Results and limitations](docs/RESEARCH.md) · [Run the pipeline](docs/REPRODUCE.md)
 
-[![Louisiana satellite scene with isolated buildings in coral and connected buildings in teal](demo/access.jpg)](demo/RescueGap_Walkthrough.mp4)
+[![Model error on tile 2-18-60. The 16 highlighted buildings were predicted dry and isolated, but SpaceNet marks all 16 as flooded.](demo/access.jpg)](demo/RescueGap_Walkthrough.mp4)
 
 *Historical research prototype. All road closures and access outcomes are simulated. Do not use it for navigation, dispatch or safety decisions. Adapted imagery and labels from SpaceNet 8, SpaceNet Partners, Maxar and OpenStreetMap contributors. [CC BY-SA 4.0 and attribution](examples/ATTRIBUTION.md).*
 
@@ -14,7 +16,7 @@
 
 Download [RescueGap.html](demo/RescueGap.html) using GitHub’s **Download raw file** button. Open the saved file in a browser. All six examples are embedded, so the map works offline without a GPU or API key.
 
-1. **Find hidden impact.** On Louisiana tile `2-18-60`, use **Compare** to slide between the two acquisitions. The model estimates that 41 of 77 eligible buildings lose access. It classifies 16 of those 41 as dry.
+1. **Spot a model error.** On Louisiana tile `2-18-60`, switch from **Model** to **Labels**. Of the 77 buildings with pre-flood access, the model flags 41 as cut off and calls 16 of those dry. SpaceNet marks all 77 as flooded (0 dry), and the road labels put all 77 in the cut-off group. For those 16, the model got the access loss right and the flood status wrong. It also missed 36 other access losses. Switch back to **Model** for the next step.
 2. **Challenge an assumption.** Choose **Closures** and select `R025`. If this road is actually blocked, another 13 buildings lose access in the model. The scenario is hypothetical.
 3. **Try a joint intervention.** On German tile `0-40-61`, reopening `R057` reconnects three buildings in the simulation. Under **Road pairs**, reopening `R056` and `R057` together reconnects nine. Six of them require both roads.
 4. **See a failure.** On Louisiana tile `2-16-49`, switch from **Model** to **Labels**. The count rises from zero to 147. Open **Evaluation** to see results across all 64 test tiles.

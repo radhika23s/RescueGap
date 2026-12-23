@@ -9,6 +9,21 @@ const {areas,results}=__RESEARCH__;
 const percent=n=>n===null?'—':(n*100).toFixed(1)+'%';
 const region=d=>d.split==='test'?'Louisiana, US':'Ahr Valley, Germany';
 const get=(data,kind)=>data.features.map(f=>f.properties).filter(p=>p.kind===kind);
+function BenchmarkNote(){
+ const {isolation,flood_only}=results.test.metrics;
+ return <section className="benchmark" aria-label="Benchmark limits">
+  <p><b>Louisiana test</b> · Recall {percent(isolation.recall)} · Road graph F1 {percent(isolation.f1)} · Building-flood baseline F1 {percent(flood_only.f1)}{flood_only.f1>isolation.f1?' (higher)':''}</p>
+  <p>“Cut off” means losing every road path to the tile edge. Hospital routes are outside this test.</p>
+ </section>
+}
+function FloodError({buildings}){
+ const cutOff=buildings.filter(b=>b.isolated);
+ const falseDry=cutOff.filter(b=>!b.predicted&&b.reference).length;
+ if(!falseDry)return null;
+ const dry=buildings.filter(b=>!b.reference).length;
+ const labelledLoss=buildings.filter(b=>b.reference_isolated).length;
+ return <p className="floodError"><b>Model error.</b> Of the {cutOff.length} buildings it flagged as cut off, the model wrongly called {falseDry} dry. SpaceNet marks {buildings.length-dry} of {buildings.length} eligible buildings as flooded ({dry} dry). With the road labels, {labelledLoss} lose access.</p>
+}
 function download(data){
  const {photos,...geo}=data;
  const url=URL.createObjectURL(new Blob([JSON.stringify(geo)],{type:'application/geo+json'}));
@@ -21,7 +36,7 @@ function Method({dialog}){
  <h2>How access is estimated</h2>
  <p>RescueGap asks how a flood detection error changes which buildings appear to lose road access. Each map shows one archived tile from a 2021 flood.</p>
  <h3>1. Estimate flooding</h3><p>A shared ResNet-34 encoder compares aligned images. A U-Net decoder scores mapped roads and buildings. A score of {results.thresholds.roads} or higher flags a road. Scores are uncalibrated. Visible water alone cannot establish passability.</p>
- <h3>2. Test access</h3><p>Each building connects to a road within 60 metres. The road itself must remain open, with a path to any tile boundary exit. White rings mark these exits. Only buildings with pre-flood access can lose it. Actual entrances and journeys beyond the image are unknown.</p>
+ <h3>2. Test access</h3><p>Each building connects to its nearest mapped road if it is within 60 metres. That road must stay open and lead to a tile edge along open roads. White rings mark exits. Only buildings with pre-flood access can lose it. The graph does not check routes to hospitals or travel beyond the tile.</p>
  <h3>3. Compare scenarios</h3><p>Model uses the network’s flood scores. Labels uses SpaceNet flood annotations. Both treat flooded segments as blocked. The image switch changes the photograph only. Select a road or pair to preview the buildings regained in that scenario. Closures tests one assumed-open road at a time and lists those whose loss would isolate more buildings.</p>
  <p>Historical research prototype. Field verification is essential. Do not use for navigation, dispatch or safety decisions.</p>
  <footer>Adapted from <a href="https://spacenet.ai/sn8-challenge/" target="_blank" rel="noreferrer">SpaceNet 8</a> by SpaceNet Partners, Maxar and OpenStreetMap contributors under <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">CC BY-SA 4.0</a>. Imagery resampled, overlays and estimates added. <a href="https://github.com/radhika23s/RescueGap" target="_blank" rel="noreferrer">Source on GitHub</a></footer>
@@ -70,11 +85,12 @@ function Explorer({data}){
     <div className="between"><h2>Access impact</h2>
     <div className="switch"><button aria-pressed={mode==='predicted'} onClick={()=>{clear();setMode('predicted')}}>Model</button>
     <button aria-pressed={mode==='reference'} onClick={()=>{clear();setMode('reference')}}>Labels</button></div></div>
-    <div className="impact"><strong>{lost.length}</strong><span>of {bs.length} buildings<br/>lost road access</span></div>
+    <div className="impact"><strong>{lost.length}</strong><span>of {bs.length} eligible buildings<br/>cut off in this simulation</span></div>
     <div className="bar"><div style={{width:percent(lost.length/bs.length)}}/></div>
     <div className="between bartext"><span>{percent(lost.length/bs.length)} isolated</span><span>{bs.length-lost.length} connected</span></div>
     <div className="statrow"><Route/>Assumed blocked segments<b>{rs.filter(r=>r[mode]).length}</b></div>
-    <div className="statrow"><Building2/>Dry but isolated buildings<b>{lost.filter(b=>!b[mode]).length}</b></div>
+    <div className="statrow"><Building2/>{mode==='predicted'?'Predicted dry and isolated':'Labelled dry and isolated'}<b>{lost.filter(b=>!b[mode]).length}</b></div>
+    {data.id==='2-18-60'&&<FloodError buildings={bs}/>}
     <button className="compare" aria-pressed={errors} onClick={()=>{setSelection(null);inspect(null);setErrors(!errors)}}>
     <GitCompare/>{errors?'Hide differences':'Show access differences'}<strong>{delta}</strong></button>
     {errors&&<p className="detail">{issue} missed buildings and {delta-issue} false alarms compared with the label simulation.</p>}
@@ -104,6 +120,7 @@ function App(){
   <nav><button aria-pressed={tab==='map'} onClick={()=>setTab('map')}><MapIcon/>Map explorer</button>
   <button aria-pressed={tab==='eval'} onClick={()=>setTab('eval')}><ChartNoAxesCombined/>Evaluation</button></nav>
   <button className="method" onClick={()=>dialog.current.showModal()}><BookOpen/>Methodology</button></header>
+  <BenchmarkNote/>
   {tab==='map'?<>
    <div className="toolbar"><label className="select"><MapPin/><select aria-label="Study area" value={area} onChange={e=>setArea(+e.target.value)}>
    {areas.map((a,i)=><option key={a.id} value={i}>{region(a)} · {a.id}</option>)}</select><ChevronDown/></label>
