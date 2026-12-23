@@ -29,6 +29,19 @@ def evaluation():
     return json.loads((DATA / 'results.json').read_text())
 
 
+@app.get('/evaluation/louisiana')
+def louisiana():
+    """Original model only, using the same two samples as the web comparison."""
+    replay = json.loads((DATA / 'phase3/comparison.json').read_text())
+    result = {}
+    for name in ('test', 'fresh'):
+        pilot = replay[name]['old']
+        result[name] = dict(tiles=pilot['tiles'], eligible=pilot['eligible'],
+                            isolation=pilot['metrics']['isolation'],
+                            flood_only=pilot['metrics']['flood_only'])
+    return result
+
+
 def layer(area_id, kind):
     tile = area(area_id)
     return dict(type='FeatureCollection', attribution=tile['attribution'],

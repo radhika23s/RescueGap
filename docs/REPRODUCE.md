@@ -15,9 +15,33 @@ With the server running, [Swagger UI](http://127.0.0.1:8000/docs) exposes the fo
 | `/areas/2-18-60/isolation` | Building footprints, eligibility, attached road and access status |
 | `/areas/2-18-60/priorities` | Single and paired restoration gains |
 | `/areas/2-18-60/review` | Recomputed changes from flipping each road assumption individually |
-| `/evaluation` | Metrics and cohort sizes for validation and test |
+| `/evaluation` | Pilot metrics for German validation and the original Louisiana group |
+| `/evaluation/louisiana` | Original model only. Both Louisiana groups with road and building-only counts and scores |
 
 Replace the example ID with any ID in `/areas`. The offline dashboard also bundles the additional closure lists from `examples/closures.json`. The API calculates road sensitivity when requested.
+
+## Check the Louisiana comparison
+
+In **Evaluation → Louisiana**, the first table uses `test.old` and `fresh.old` from [comparison.json](../examples/phase3/comparison.json). The detailed results below it use the original group in [results.json](../examples/results.json). The build checks that the original counts and F1 agree across both files. The candidate in the `new` entries stays out of the app.
+
+Run this from the repository root to recalculate [both F1 comparisons](RESEARCH.md#which-method-had-higher-f1) without a data download.
+
+```python
+import json
+from pathlib import Path
+
+saved = json.loads(Path("examples/phase3/comparison.json").read_text())
+for group in ("test", "fresh"):
+    pilot = saved[group]["old"]
+    for task in ("isolation", "flood_only"):
+        counts = pilot["metrics"][task]
+        tp, fp, fn = (counts[k] for k in ("tp", "fp", "fn"))
+        score = 2 * tp / (2 * tp + fp + fn)
+        assert round(score, 5) == counts["f1"]
+        print(group, pilot["tiles"], task, f"{score:.1%}")
+```
+
+For a replay from images on both groups, follow [the Phase 3 scoring instructions](PHASE3.md#score-the-published-models) after installing and downloading the data there. The pilot-only commands below do not regenerate the second sample.
 
 ## Replay the trained model
 
@@ -58,7 +82,9 @@ python -m rescuegap.showcase
 python -m rescuegap.closures
 npm ci --prefix web
 npm run build --prefix web
+npm test --prefix web
 python -m pytest -q
+cp web/dist/index.html demo/RescueGap.html
 ```
 
 The standalone build appears in `web/dist/index.html`. The file in `demo/` is the archived presentation version. If you publish a new model, refresh that copy, the documented numbers, example-specific assertions and the walkthrough together.
@@ -84,4 +110,15 @@ Omit `--facilities-only` to retain boundary exits too. No verified facility file
 
 ## Checks
 
-The lightweight suite covers disconnected components, parallel links, paired repairs, false positives, the six exports, graph reconstruction, entrance validation and API responses. GitHub Actions installs the JavaScript and Python dependencies, builds the explorer, runs the tests and builds the Docker image. Training and data download are separate from CI.
+Use Python 3.12 and Node.js 22. For the full suite on Linux, install the ML dependencies so pytest also runs the tests for masked loss, colour augmentation and German-only threshold selection. The checks use saved data and synthetic inputs. No training or imagery download is required.
+
+```bash
+python -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+python -m pip install -r requirements-ml.txt
+npm ci --prefix web
+npm run build --prefix web
+npm test --prefix web
+python -m pytest -q -rs
+```
+
+The web tests check the banner, both F1 comparisons and the opening example. The Python suite also covers road connectivity, paired repairs, the six exports, entrance validation, API responses, saved checkpoints and sample separation. GitHub Actions builds the explorer, runs the web tests and lightweight Python tests using `requirements.txt`, then builds the Docker image. The optional ML tests skip when their dependencies are missing.

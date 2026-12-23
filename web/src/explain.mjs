@@ -1,11 +1,32 @@
 // The map describes the saved run. Never infer access from a building's flood flag.
-export function testSummary({isolation, flood_only}) {
+// Only the original checkpoint is shown. The Phase 3 candidate stays in the report.
+export function pilotSamples(results, comparison) {
+  const rows = ['test', 'fresh'].map(split => {
+    const {tiles, metrics: {isolation, flood_only}} = comparison[split].old;
+    return {tiles, isolation, flood_only};
+  });
+  const first = rows[0];
+  if (first.tiles !== results.test.sample.tiles ||
+      ['isolation','flood_only'].some(task =>
+        ['tp','fp','fn','f1'].some(key => first[task][key] !== results.test.metrics[task][key]))) {
+    throw new Error('Pilot metrics differ from the original model replay');
+  }
+  return rows;
+}
+
+function winner({isolation, flood_only}) {
+  if (isolation.f1 === flood_only.f1) return 'Both methods tied';
+  return (isolation.f1 > flood_only.f1 ? 'The road method' : 'The simpler method') + ' scored higher';
+}
+
+export function testSummary([first, next]) {
+  const {isolation} = first;
   const total = isolation.tp + isolation.fn;
-  if (!total) return 'The Louisiana test had no cut-off buildings to find.';
   const ratio = isolation.tp ? Math.round(total / isolation.tp) : 0;
   const found = ratio > 1 ? `only about 1 in ${ratio}` : `${isolation.tp} of ${total}`;
-  return `In the Louisiana test, the AI found ${found} cut-off buildings.` +
-    (flood_only.f1 > isolation.f1 ? ' A simpler method did better overall.' : '');
+  const recall = total ? `the AI found ${found} cut-off buildings` : 'no buildings were cut off';
+  return `On the first ${first.tiles} Louisiana tiles, ${recall}. ` +
+    `${winner(first)} there. ${winner(next)} on the next ${next.tiles} tiles.`;
 }
 
 export function tileSummary(buildings, mode) {

@@ -6,7 +6,11 @@ Can a model trained on more German flood imagery detect more buildings that lose
 
 The demo keeps the original pilot. German validation F1 for lost access dropped from 72.3% to 70.0%, with 34 more false alarms and only 3 more detections. We evaluated the new candidate as planned. Neither Louisiana group was used to choose the model, epoch or cutoffs.
 
-## Recorded comparison
+## Two methods with the original model
+
+The [app comparison](RESEARCH.md#which-method-had-higher-f1) holds the model fixed and changes the rule for predicting lost access. On the original 64 Louisiana tiles, building-only F1 was **38.1%** and road F1 was **31.8%**. On the previously unused 64 tiles, road F1 was **40.6%** and building-only F1 was **36.9%**. Both groups cover the same flood.
+
+## Two models using the road method
 
 The table counts buildings that lost their last road path to the tile edge. A missed case means the label-based simulation cut a building off and the model did not. A false alarm is the reverse. Each pair uses the same buildings and reference roads.
 

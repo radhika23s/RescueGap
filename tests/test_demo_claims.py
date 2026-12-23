@@ -19,7 +19,7 @@ def test_dry_predictions_are_flood_errors_on_opening_tile():
     assert len(reference - model) == 36
 
 
-def test_louisiana_headline_from_confusion_counts():
+def test_original_louisiana_headline_from_confusion_counts():
     metrics = evaluation()['test']['metrics']
     graph, baseline = metrics['isolation'], metrics['flood_only']
 
@@ -30,3 +30,22 @@ def test_louisiana_headline_from_confusion_counts():
     assert f"{recall:.1%}" == f"{graph['recall']:.1%}" == '21.8%'
     assert f"{f1(graph):.1%}" == f"{graph['f1']:.1%}" == '31.8%'
     assert f"{f1(baseline):.1%}" == f"{baseline['f1']:.1%}" == '38.1%'
+
+
+def test_both_louisiana_comparisons_use_original_model():
+    from fastapi.testclient import TestClient
+    from rescuegap.api import app
+
+    samples = TestClient(app).get('/evaluation/louisiana').json()
+    assert set(samples) == {'test', 'fresh'}
+    for key, expected in [('test', ['31.8%', '38.1%']), ('fresh', ['40.6%', '36.9%'])]:
+        assert samples[key]['tiles'] == 64
+        scores = []
+        for name in ('isolation', 'flood_only'):
+            m = samples[key][name]
+            f1 = 2 * m['tp'] / (2 * m['tp'] + m['fp'] + m['fn'])
+            assert round(f1, 5) == m['f1']
+            scores.append(f'{f1:.1%}')
+            if key == 'test':
+                assert m == evaluation()['test']['metrics'][name]
+        assert scores == expected

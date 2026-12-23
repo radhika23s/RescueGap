@@ -6,13 +6,13 @@ import MapView from './map.jsx';
 import {testSummary, tileSummary, floodError} from './explain.mjs';
 import './style.css';
 
-const {areas,results}=__RESEARCH__;
+const {areas,results,louisiana}=__RESEARCH__;
 const percent=n=>n===null?'—':(n*100).toFixed(1)+'%';
 const region=d=>d.split==='test'?'Louisiana, US':'Ahr Valley, Germany';
 const get=(data,kind)=>data.features.map(f=>f.properties).filter(p=>p.kind===kind);
 function BenchmarkNote({onScores}){
- return <section className="benchmark" aria-label="Louisiana test result">
-  <Info/><p>{testSummary(results.test.metrics)}</p>
+ return <section className="benchmark" aria-label="Louisiana test results">
+  <Info/><p>{testSummary(louisiana)}</p>
   <button onClick={onScores}>See scores</button>
  </section>
 }
@@ -39,19 +39,35 @@ function Method({dialog}){
  <footer>Adapted from <a href="https://spacenet.ai/sn8-challenge/" target="_blank" rel="noreferrer">SpaceNet 8</a> by SpaceNet Partners, Maxar and OpenStreetMap contributors under <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">CC BY-SA 4.0</a>. Imagery resampled, overlays and estimates added. <a href="https://github.com/radhika23s/RescueGap" target="_blank" rel="noreferrer">Source on GitHub</a></footer>
  </article></dialog>
 }
+function LouisianaComparison(){
+ return <article className="scoreNote">
+  <h2>Which method scored higher?</h2>
+  <p>We used the original AI on two groups of tiles from the same Louisiana flood. The road method checks for an open route to the map edge. The simpler method assumes every building the AI marks as flooded is cut off.</p>
+  <table aria-label="Original model F1 by Louisiana sample">
+   <thead><tr><th scope="col">Louisiana tiles</th><th scope="col">Road F1</th><th scope="col">Simpler F1</th></tr></thead>
+   <tbody>{louisiana.map(({tiles,isolation,flood_only},i)=>
+    <tr key={i}><th scope="row">{i===0?'Original':'Previously unused'} {tiles}</th>
+     {[isolation.f1,flood_only.f1].map((score,j)=>
+      <td key={j}>{score===Math.max(isolation.f1,flood_only.f1)?<strong>{percent(score)}</strong>:percent(score)}</td>)}
+    </tr>)}</tbody>
+  </table>
+  <p>Higher F1 means a better balance between finding cut-off buildings and avoiding false alarms. On the previously unused tiles, the road method raised {louisiana[1].isolation.fp} false alarms, compared with {louisiana[1].flood_only.fp} for the simpler method.</p>
+ </article>
+}
 function Evaluation(){
  const [split,set]=useState('test');
  const {metrics:m,sample:s,top5}=results[split],a=m.isolation;
  return <main className="evaluation">
  <div className="between evalhead"><div><div className="eyebrow">Evaluation · 2021 floods</div>
  <h1>How well did the AI spot lost access?</h1></div>
- <div className="switch"><button aria-pressed={split==='test'} onClick={()=>set('test')}>Louisiana test</button><button aria-pressed={split==='validation'} onClick={()=>set('validation')}>Germany validation</button></div></div>
+ <div className="switch"><button aria-pressed={split==='test'} onClick={()=>set('test')}>Louisiana</button><button aria-pressed={split==='validation'} onClick={()=>set('validation')}>Germany validation</button></div></div>
+ {split==='test'&&<><LouisianaComparison/><h2 className="originalTitle">Original {s.tiles} Louisiana tiles</h2></>}
  <p>The AI found <b>{a.tp} of {a.tp+a.fn}</b> buildings cut off in the simulation based on human markings. That’s <b>{percent(a.recall)} recall</b>. The two maps disagree about {a.fp+a.fn} of {s.eligible.toLocaleString('en-US')} buildings with a route before the flood.</p>
- <article className="scoreNote">
+ {split==='validation'&&<article className="scoreNote">
   <h2>How did the simpler method compare?</h2>
   <p>It counts a building as cut off whenever the AI thinks the building flooded. The road method checks whether a route to the map edge is still open.</p>
   <p>F1 balances missed cases and false alarms. Higher is better. The simpler method scored <b>{percent(m.flood_only.f1)}</b> and the road method scored <b>{percent(a.f1)}</b>.</p>
- </article>
+ </article>}
  <section className="metrics">
  {[[percent(m.disagreement),'Access disagreement'],[percent(a.precision),'Isolation precision'],[percent(a.recall),'Isolation recall'],[percent(a.f1),'Isolation F1']].map(([v,l])=><div key={l}><span>{l}</span><strong>{v}</strong></div>)}
  </section>
@@ -66,7 +82,7 @@ function Evaluation(){
  </section>
  <article><h2>Detection metrics</h2><table><thead><tr><th>Task</th><th>Precision</th><th>Recall</th><th>F1</th></tr></thead>
  <tbody>{Object.entries({isolation:'Road method',flood_only:'Simpler method (building flood)',roads:'Flooded roads',buildings:'Flooded buildings',pixels_roads:'Road pixels',pixels_buildings:'Building pixels'}).map(([k,l])=><tr key={k}><td>{l}</td>{['precision','recall','f1'].map(v=><td key={v}>{percent(m[k][v])}</td>)}</tr>)}</tbody></table>
- <p>Trained on 65 German tiles. Thresholds and the checkpoint were selected on 19 separate German tiles. The 64 Louisiana tiles were held out for testing. Pixel metrics cover mapped infrastructure only.</p></article>
+ <p>Trained on 65 German tiles. We used 19 separate German tiles to select the checkpoint and thresholds. Both Louisiana groups were used only for evaluation. Pixel metrics cover mapped infrastructure only.</p></article>
  <footer>These scores compare two simulations. People marked flooding. The app used those markings to check road access to the map edge. We did not verify hospital routes or real road closures.</footer>
  </main>
 }

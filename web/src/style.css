@@ -113,7 +113,11 @@ footer{font-size:.85rem;line-height:1.5;color:var(--muted);padding:15px 0}
 .steps li::marker{color:var(--green);font-weight:700}
 dialog .notice{position:static;border:0;border-radius:7px}
 .evaluation .scoreNote{border-left:4px solid var(--green);padding:17px 22px}
-.scoreNote p{margin:5px 0 0;max-width:none}
+.evaluation .scoreNote p{margin:7px 0 0;max-width:none}
+.scoreNote table{margin:10px 0}
+.scoreNote td strong{color:var(--green)}
+.scoreNote th[scope=row]{font-weight:550;color:var(--ink)}
+.originalTitle{margin-top:24px}
 .scoreNote b{color:var(--ink)}
 .evaluation{width:min(1120px,92vw);margin:40px auto;line-height:1.52}
 .eyebrow{font-size:.8rem;letter-spacing:.1em;text-transform:uppercase;color:var(--green);font-weight:650}

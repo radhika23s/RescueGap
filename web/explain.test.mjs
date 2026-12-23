@@ -1,16 +1,31 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {testSummary, tileSummary, floodError} from './src/explain.mjs';
+import {pilotSamples, testSummary, tileSummary, floodError} from './src/explain.mjs';
 
 const read = path => JSON.parse(readFileSync(new URL('../examples/' + path, import.meta.url)));
 const buildings = id => read(id + '.geojson').features.map(f => f.properties).filter(p => p.kind === 'buildings');
 
-test('The banner rounds Louisiana recall and compares F1', () => {
-  const scores = read('results.json').test.metrics;
-  assert.match(testSummary(scores), /about 1 in 5 cut-off buildings/);
-  assert.match(testSummary(scores), /simpler method did better/);
-  assert.doesNotMatch(testSummary({...scores, flood_only: scores.isolation}), /did better/);
+test('The banner scopes each winner to its own Louisiana sample', () => {
+  const samples = pilotSamples(read('results.json'), read('phase3/comparison.json'));
+  const text = testSummary(samples);
+  assert.match(text, /first 64 Louisiana tiles.*about 1 in 5 cut-off buildings/);
+  assert.match(text, /simpler method scored higher there/);
+  assert.match(text, /road method scored higher on the next 64 tiles/);
+  assert.doesNotMatch(text, /overall/);
+  const tie = {...samples[0], flood_only:samples[0].isolation};
+  assert.doesNotMatch(testSummary([tie,tie]), /scored higher/);
+});
+
+test('Both comparisons use only the original model and agree with the map', () => {
+  const replay = read('phase3/comparison.json');
+  const results = read('results.json');
+  const rows = pilotSamples(results, replay);
+  const percent = n => (100*n).toFixed(1);
+  assert.deepEqual(rows.map(r=>[r.tiles,percent(r.isolation.f1),percent(r.flood_only.f1)]),
+    [[64,'31.8','38.1'],[64,'40.6','36.9']]);
+  replay.test.old = replay.test.new;
+  assert.throws(() => pilotSamples(results, replay), /Pilot metrics differ/);
 });
 
 test('The opening explanation distinguishes flooding from losing access', () => {
