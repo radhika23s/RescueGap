@@ -1,0 +1,120 @@
+{
+  "validation": {
+    "totals": {
+      "eligible": 985,
+      "isolated": 327,
+      "predicted": 508,
+      "indirect_predicted": 48,
+      "indirect_reference": 0,
+      "disagreements": 231,
+      "individually_fixable": 79,
+      "vulnerable_to_new_errors": 5
+    },
+    "direct_frontage_only": {
+      "tp": 283,
+      "fp": 177,
+      "fn": 44,
+      "precision": 0.61522,
+      "recall": 0.86544,
+      "f1": 0.71919,
+      "iou": 0.56151
+    },
+    "threshold_diagnostics": {
+      "0.5": {
+        "tp": 323,
+        "fp": 351,
+        "fn": 4,
+        "precision": 0.47923,
+        "recall": 0.98777,
+        "f1": 0.64535,
+        "iou": 0.4764
+      },
+      "0.7": {
+        "tp": 321,
+        "fp": 311,
+        "fn": 6,
+        "precision": 0.50791,
+        "recall": 0.98165,
+        "f1": 0.66945,
+        "iou": 0.50313
+      },
+      "0.85": {
+        "tp": 302,
+        "fp": 206,
+        "fn": 25,
+        "precision": 0.59449,
+        "recall": 0.92355,
+        "f1": 0.72335,
+        "iou": 0.5666
+      },
+      "0.95": {
+        "tp": 229,
+        "fp": 108,
+        "fn": 98,
+        "precision": 0.67953,
+        "recall": 0.70031,
+        "f1": 0.68976,
+        "iou": 0.52644
+      }
+    }
+  },
+  "test": {
+    "totals": {
+      "eligible": 2298,
+      "isolated": 664,
+      "predicted": 247,
+      "indirect_predicted": 23,
+      "indirect_reference": 8,
+      "disagreements": 621,
+      "individually_fixable": 588,
+      "vulnerable_to_new_errors": 0
+    },
+    "direct_frontage_only": {
+      "tp": 123,
+      "fp": 101,
+      "fn": 541,
+      "precision": 0.54911,
+      "recall": 0.18524,
+      "f1": 0.27703,
+      "iou": 0.16078
+    },
+    "threshold_diagnostics": {
+      "0.5": {
+        "tp": 420,
+        "fp": 391,
+        "fn": 244,
+        "precision": 0.51788,
+        "recall": 0.63253,
+        "f1": 0.56949,
+        "iou": 0.3981
+      },
+      "0.7": {
+        "tp": 306,
+        "fp": 204,
+        "fn": 358,
+        "precision": 0.6,
+        "recall": 0.46084,
+        "f1": 0.52129,
+        "iou": 0.35253
+      },
+      "0.85": {
+        "tp": 145,
+        "fp": 102,
+        "fn": 519,
+        "precision": 0.58704,
+        "recall": 0.21837,
+        "f1": 0.31833,
+        "iou": 0.1893
+      },
+      "0.95": {
+        "tp": 63,
+        "fp": 28,
+        "fn": 601,
+        "precision": 0.69231,
+        "recall": 0.09488,
+        "f1": 0.16689,
+        "iou": 0.09104
+      }
+    }
+  }
+}

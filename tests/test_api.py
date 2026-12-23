@@ -45,3 +45,24 @@ def test_no_split_overlap_and_report_totals():
         m = report['metrics']['isolation']
         assert report['sample']['tiles'] == sum(r['split']==split for r in manifest)
         assert round((m['fp'] + m['fn']) / report['sample']['eligible'], 5) == report['metrics']['disagreement']
+
+
+def test_audit_uses_the_original_decision_threshold():
+    audit = json.loads((DATA / 'audit.json').read_text())
+    results = client.get('/evaluation').json()
+    selected = str(results['thresholds']['roads'])
+    for split in ('validation', 'test'):
+        baseline = results[split]['metrics']['isolation']
+        assert audit[split]['threshold_diagnostics'][selected] == baseline
+        totals = audit[split]['totals']
+        assert totals['disagreements'] == baseline['fp'] + baseline['fn']
+        assert totals['individually_fixable'] <= totals['disagreements']
+
+
+def test_standalone_dashboard():
+    from rescuegap.api import ROOT
+    if not (ROOT / 'web/dist/index.html').exists():
+        pytest.skip('Build the optional dashboard to test web serving')
+    response = client.get('/')
+    assert response.status_code == 200
+    assert 'RescueGap' in response.text and 'data:image/webp;base64' in response.text
