@@ -15,9 +15,7 @@ Both groups come from the same region and flood. [The saved counts](examples/pha
 
 [Separate Phase 3 experiment](docs/PHASE3.md) · With the road method, the fine-tuned candidate scored 41.3% F1 on the second group and added 24 false alarms compared with the original model. German validation F1 fell from 72.3% to 70.0%.
 
-[Download the offline explorer](https://github.com/radhika23s/RescueGap/raw/refs/heads/main/demo/RescueGap.html) · [Watch the two-minute walkthrough](https://github.com/radhika23s/RescueGap/raw/refs/heads/main/demo/RescueGap_Walkthrough.mp4) · [Results and limitations](docs/RESEARCH.md) · [Run the pipeline](docs/REPRODUCE.md)
-
-[10 interview questions with simple Hinglish answers](docs/INTERVIEW.md)
+[Interactive Demo](https://github.com/radhika23s/RescueGap/raw/refs/heads/main/demo/RescueGap.html) · [Project Demo](https://github.com/radhika23s/RescueGap/raw/refs/heads/main/demo/RescueGap_Walkthrough.mp4) · [Model Evaluation](docs/RESEARCH.md) · [Setup & Usage](docs/REPRODUCE.md)
 
 [![Model error on tile 2-18-60. The 16 highlighted buildings were predicted dry and isolated, but SpaceNet marks all 16 as flooded.](demo/access.jpg)](demo/RescueGap_Walkthrough.mp4)
 
