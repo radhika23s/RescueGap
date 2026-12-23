@@ -53,10 +53,10 @@ def feature(geom, **props):
 
 
 class Tile:
-    def __init__(self, row, objects):
+    def __init__(self, row, objects, *, cache=CACHE, predictions=OUT):
         self.row = row
         key = row['key']
-        saved = np.load(CACHE / (key + '.npz'))
+        saved = np.load(cache / (key + '.npz'))
         self.bounds = saved['bounds'].tolist()
         x, y, x2, y2 = self.bounds
         geod = Geod(ellps='WGS84')
@@ -64,7 +64,7 @@ class Tile:
         dy = geod.inv(x, y, x, y2)[2]/1300
         self.wgs = [(x2-x)/1300, 0, 0, (y-y2)/1300, x, y2]
         self.geom, self.scores, self.truth = {}, {}, {}
-        pred = np.load(OUT / (key + '.npy'))
+        pred = np.load(predictions / (key + '.npy'))
         mask, labels = saved['targets']
         self.mask, self.labels, self.prob = mask, labels, pred
         for channel, kind in enumerate(TASKS):
