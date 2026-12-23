@@ -1,0 +1,9 @@
+.git
+work
+web/node_modules
+web/dist
+.venv
+checkpoints
+**/__pycache__
+**/*.aux.xml
+.env*
