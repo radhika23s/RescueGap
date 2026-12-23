@@ -4,7 +4,9 @@
 
 RescueGap compares satellite images before and after a flood, then simulates what happens when flooded roads close. **“Cut off” means a building had a road path to the tile edge before the flood and has none left in the simulation.** The benchmark does not check routes to hospitals or travel beyond the image.
 
-**Louisiana test recall was 21.8%.** The road graph detected 145 of the 664 buildings cut off in the simulation based on SpaceNet road labels. A simple baseline that flags every predicted flooded building as cut off scored **higher F1 (38.1%)** than the road graph **(31.8%)**.
+**The original pilot’s Louisiana test recall was 21.8%.** The road graph detected 145 of the 664 buildings cut off in the simulation based on SpaceNet road labels. A simple baseline that flags every predicted flooded building as cut off scored **higher F1 (38.1%)** than the road graph **(31.8%)**.
+
+[Phase 3 comparison and trained weights](docs/PHASE3.md) · The demo still uses the original pilot. On 64 previously unused tiles from the same Louisiana flood, fine-tuning raised access F1 from 40.6% to 41.3% but added 24 false alarms. German validation F1 fell from 72.3% to 70.0%.
 
 [Download the offline explorer](https://github.com/radhika23s/RescueGap/raw/refs/heads/main/demo/RescueGap.html) · [Watch the two-minute walkthrough](https://github.com/radhika23s/RescueGap/raw/refs/heads/main/demo/RescueGap_Walkthrough.mp4) · [Results and limitations](docs/RESEARCH.md) · [Run the pipeline](docs/REPRODUCE.md)
 
