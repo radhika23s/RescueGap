@@ -1,0 +1,21 @@
+{
+  "images": 584,
+  "unique_image_hashes": 584,
+  "training_pairs_with_support": {
+    "train": 65,
+    "train_extra": 79
+  },
+  "no_valid_labels": [
+    "10500500C4DD7000_0_25_62"
+  ],
+  "train_vs_validation": {
+    "tiles": 145,
+    "near_or_overlapping": 0,
+    "overlap_over_one_pixel": 0
+  },
+  "fresh_vs_seen": {
+    "tiles": 64,
+    "near_or_overlapping": 39,
+    "overlap_over_one_pixel": 0
+  }
+}

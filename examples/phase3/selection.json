@@ -1,0 +1,72 @@
+{
+  "config": {
+    "seed": 31,
+    "epochs": 8,
+    "batch": 5,
+    "threads": 4,
+    "encoder_lr": 3e-05,
+    "decoder_lr": 0.0005,
+    "brightness": 0.22,
+    "contrast": 0.22,
+    "saturation": 0.25,
+    "channel_gain": 0.08
+  },
+  "training": 145,
+  "validation": 19,
+  "history": [
+    {
+      "epoch": 1,
+      "training": 0.8970559095514232,
+      "validation": 1.0780725181102753
+    },
+    {
+      "epoch": 2,
+      "training": 0.8878943118555792,
+      "validation": 1.1486006677150726
+    },
+    {
+      "epoch": 3,
+      "training": 0.8843353883973484,
+      "validation": 1.1319079101085663
+    },
+    {
+      "epoch": 4,
+      "training": 0.753614682575752,
+      "validation": 1.251537173986435
+    },
+    {
+      "epoch": 5,
+      "training": 0.704625456497587,
+      "validation": 1.1867579221725464
+    },
+    {
+      "epoch": 6,
+      "training": 0.6125577297703974,
+      "validation": 1.2339122295379639
+    },
+    {
+      "epoch": 7,
+      "training": 0.6604411684233567,
+      "validation": 1.2708419263362885
+    },
+    {
+      "epoch": 8,
+      "training": 0.7066604762241758,
+      "validation": 1.2647382616996765
+    }
+  ],
+  "selected_epoch": 1,
+  "thresholds": {
+    "old": {
+      "roads": 0.85,
+      "buildings": 0.85
+    },
+    "new": {
+      "roads": 0.45,
+      "buildings": 0.2
+    }
+  },
+  "manifest_sha256": "ae4008bb5a39a866afd08e08079e8842ac1ccac66e8fcf302a068d4929efaa6d",
+  "old_sha256": "c842066a2abc7e1d0af533697d3280376060afac0239f88c4ce1dd4d9fe24cbf",
+  "new_sha256": "6e3a3bb5c809b4ec96d84b5d1bca5fef5eab6bcd5a9b1b7354f4f9695e706526"
+}

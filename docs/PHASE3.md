@@ -32,7 +32,7 @@ The new run changes several things at once. The comparison measures their combin
 
 The original 64 Louisiana-East tiles have already been seen. The second group uses the next 64 previously unused qualifying IDs in the pilot’s SHA-256 ordering. Selection requires a mapped image pair, at least 4 buildings and at least 3 roads. It never ranks tiles by flooding, model confidence or access outcomes. The groups share no before or after image IDs.
 
-Both groups cover **the same region and the same flood**. Some tiles are neighbours. This checks performance on previously unused tiles. Testing transfer to another region would require a different event. Once scored, these tiles also count as seen. Keep the results out of future tuning.
+Both groups cover **the same region and the same flood**. The [image check](../examples/phase3/coverage.json) found 584 distinct file checksums. In the pre-flood images, 39 of the 64 new tile bounds come within one original pixel of earlier test bounds, including diagonal neighbours. No pair overlapped by more than a pixel in both directions. No German training tile was that close to a German validation tile. This checks performance on previously unused tiles. Testing transfer to another region would require a different event. Once scored, these tiles also count as seen. Keep the results out of future tuning.
 
 ## Run the experiment
 
@@ -43,6 +43,7 @@ python -m pip install torch==2.16.0 torchvision==0.29.2 --index-url https://down
 python -m pip install -r requirements-ml.txt
 python -m rescuegap.phase3_data
 python -m rescuegap.phase3
+python -m rescuegap.phase3_audit
 python -m rescuegap.phase3_score
 ```
 
