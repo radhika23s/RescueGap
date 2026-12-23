@@ -65,7 +65,6 @@ class Tile:
         self.wgs = [(x2-x)/1300, 0, 0, (y-y2)/1300, x, y2]
         self.geom, self.scores, self.truth = {}, {}, {}
         pred = np.load(OUT / (key + '.npy'))
-        self.pixel = []
         mask, labels = saved['targets']
         self.mask, self.labels, self.prob = mask, labels, pred
         for channel, kind in enumerate(TASKS):
@@ -163,8 +162,10 @@ def main():
         results[split] = dict(metrics=m, sample=stats, top5=rank)
     print(json.dumps(results, indent=2), flush=True)
     Path('work/audit.json').write_text(json.dumps(audit, indent=2))
-    for name, obj in [('results', results), ('manifest', rows),
-                      ('history', json.loads(Path('work/history.json').read_text()))]:
+    outputs = [('results', results), ('manifest', rows)]
+    if Path('work/history.json').exists():
+        outputs.append(('history', json.loads(Path('work/history.json').read_text())))
+    for name, obj in outputs:
         (EXAMPLES / f'{name}.json').write_text(json.dumps(obj, indent=2)+'\n')
 
 

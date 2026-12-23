@@ -165,3 +165,7 @@ dialog footer{padding-bottom:0;border-top:1px solid var(--line)}
  .evaluation article,.metrics{padding:14px}
 }
 .divider{position:absolute;top:0;bottom:0;background:white;width:2px;pointer-events:none;box-shadow:0 0 4px #0009}
+
+.scenario.closing{background:#f3e5ff}
+.wide button{padding-left:4px;padding-right:4px;white-space:nowrap}
+@media(max-width:380px){.wide button{font-size:.77rem}}

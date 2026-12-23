@@ -22,7 +22,7 @@ function Method({dialog}){
  <p>RescueGap asks how a flood detection error changes which buildings appear to lose road access. Each map shows one archived tile from a 2021 flood.</p>
  <h3>1. Estimate flooding</h3><p>A shared ResNet-34 encoder compares aligned images. A U-Net decoder scores mapped roads and buildings. A score of {results.thresholds.roads} or higher flags a road. Scores are uncalibrated. Visible water alone cannot establish passability.</p>
  <h3>2. Test access</h3><p>Each building connects to a road within 60 metres. The road itself must remain open, with a path to any tile boundary exit. White rings mark these exits. Only buildings with pre-flood access can lose it. Actual entrances and journeys beyond the image are unknown.</p>
- <h3>3. Compare scenarios</h3><p>Model uses the network’s flood scores. Labels uses SpaceNet flood annotations. Both treat flooded segments as blocked. The image switch changes the photograph only. Select a road or pair to preview the buildings regained in that scenario.</p>
+ <h3>3. Compare scenarios</h3><p>Model uses the network’s flood scores. Labels uses SpaceNet flood annotations. Both treat flooded segments as blocked. The image switch changes the photograph only. Select a road or pair to preview the buildings regained in that scenario. Closures tests one assumed-open road at a time and lists those whose loss would isolate more buildings.</p>
  <p>Historical research prototype. Field verification is essential. Do not use for navigation, dispatch or safety decisions.</p>
  <footer>Adapted from <a href="https://spacenet.ai/sn8-challenge/" target="_blank" rel="noreferrer">SpaceNet 8</a> by SpaceNet Partners, Maxar and OpenStreetMap contributors under <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">CC BY-SA 4.0</a>. Imagery resampled, overlays and estimates added. <a href="https://github.com/radhika23s/RescueGap" target="_blank" rel="noreferrer">Source on GitHub</a></footer>
  </article></dialog>
@@ -57,6 +57,7 @@ function Explorer({data}){
  const [mode,setMode]=useState('predicted'), [kind,setKind]=useState('singles');
  const [selection,setSelection]=useState(null), [highlight,inspect]=useState(null),[errors,setErrors]=useState(false);
  const bs=get(data,'buildings').filter(p=>p.eligible), rs=get(data,'roads');
+ const closing=kind==='closures';
  const lost=bs.filter(p=>isLost(p,mode)), ranking=data.rankings[mode][kind];
  const delta=bs.filter(p=>p.isolated!==p.reference_isolated).length;
  const choose=item=>{inspect(null);setSelection(item===selection?null:item);setErrors(false)};
@@ -78,16 +79,16 @@ function Explorer({data}){
     <GitCompare/>{errors?'Hide differences':'Show access differences'}<strong>{delta}</strong></button>
     {errors&&<p className="detail">{issue} missed buildings and {delta-issue} false alarms compared with the label simulation.</p>}
    </section>
-   <section className="ranking"><div className="between"><h2>Reopening simulator</h2><Route/></div>
-    <p>Select a scenario to see which buildings could regain access.</p>
-    <div className="switch wide">{[['singles','Single roads'],['pairs','Road pairs']].map(([k,l])=><button key={k} aria-pressed={kind===k} onClick={()=>{clear();setKind(k)}}>{l}</button>)}</div>
-    {selection&&<div className="scenario"><div className="between"><strong>{selection.count} reconnected</strong><button className="reset" onClick={clear}><RotateCcw/>Reset</button></div>
-     <small>{lost.length-selection.count} still isolated. {kind==='pairs'?selection.extra+' require both roads.':''}</small></div>}
-    {ranking.length>0?<><div className="between tablehead"><span>Road ID</span><span>Buildings regained</span></div>
+   <section className="ranking"><div className="between"><h2>Road simulator</h2><Route/></div>
+    <p>{closing?'What if an open road is actually blocked? Select a road to see who loses access.':'Select a blocked road or pair to preview which buildings could regain access.'}</p>
+    <div className="switch wide">{[['singles','Single roads'],['pairs','Road pairs'],['closures','Closures']].map(([k,l])=><button key={k} aria-pressed={kind===k} onClick={()=>{clear();setKind(k)}}>{l}</button>)}</div>
+    {selection&&<div className={closing?'scenario closing':'scenario'}><div className="between"><strong>{selection.count} {closing?'newly isolated':'reconnected'}</strong><button className="reset" onClick={clear}><RotateCcw/>Reset</button></div>
+     <small>{lost.length+(closing?1:-1)*selection.count} isolated after this change. {kind==='pairs'?selection.extra+' require both roads.':''}</small></div>}
+    {ranking.length>0?<><div className="between tablehead"><span>Road ID</span><span>{closing?'Additional isolated buildings':'Buildings regained'}</span></div>
     <div className="rows">{ranking.map((item,index)=><button key={item.roads.join()} aria-pressed={item===selection} onClick={()=>choose(item)}>
         <span className="idx">{selection===item?<Check/>:String(index+1).padStart(2,'0')}</span>
         <b>{item.roads.join(' + ')}</b><i><i style={{width:percent(item.count/Math.max(1,ranking[0].count))}}/></i>
-        <strong>+{item.count}</strong></button>)}</div></>:<p className="empty">{kind==='pairs'?'No pair restores more buildings than the combined individual gains.':'No segments flagged in this scenario.'}</p>}
+        <strong style={{color:closing?'#8d3bb5':'var(--green)'}}>+{item.count}</strong></button>)}</div></>:<p className="empty">{closing?'No additional buildings lose access when one open road closes.':kind==='pairs'?'No pair restores more buildings than the combined individual gains.':'No segments flagged in this scenario.'}</p>}
     <footer>Only buildings with pre-flood access count. Each scenario starts from the same flooded network.</footer>
    </section>
   </aside>

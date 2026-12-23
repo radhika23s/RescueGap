@@ -60,5 +60,11 @@ def health():
     return {'status': 'ok', 'areas': len(IDS)}
 
 
+@app.get('/areas/{area_id}/review')
+def sensitivity(area_id: str):
+    from .review import review
+    return review(area(area_id))
+
+
 if (ROOT / 'web/dist/index.html').exists():
     app.mount('/', StaticFiles(directory=ROOT / 'web/dist', html=True), name='dashboard')

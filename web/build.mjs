@@ -4,9 +4,11 @@ import {build} from 'esbuild';
 const read = p=>fs.readFileSync(p,'utf8');
 const data = name=>JSON.parse(read('../examples/'+name));
 const ids=data('areas.json');
+const closures=data('closures.json');
 const areas=ids.map(id=>{
   const d=data(id+'.geojson');
   if(d.id!==id) throw new Error('Invalid area ID');
+  for(const mode of ['predicted','reference']) d.rankings[mode].closures=closures[id][mode];
   d.photos=['before','after'].map(when=>'data:image/webp;base64,'+
      fs.readFileSync('../examples/'+id+'-'+when+'.webp').toString('base64'));
   return d;

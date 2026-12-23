@@ -13,6 +13,7 @@ const words=(p,mode)=>{
  return !p.eligible?'Access unknown':isLost(p,mode)?'Modelled access lost':'Modelled access retained';
 };
 export default function MapView({data,mode,selection,highlight,onInspect,errors}){
+ const accent=selection?.closure?'#ec91ff':colors.back;
  const host=useRef(), map=useRef(), photos=useRef(), home=useRef(), layer=useRef();
  const [base,setBase]=useState('After'), [show,setShow]=useState(true), [divide,setDivide]=useState(50);
 
@@ -64,14 +65,14 @@ export default function MapView({data,mode,selection,highlight,onInspect,errors}
         const path=coords.map(point);
         const stroke=active?6:blocked?4:2.3;
         L.polyline(path,{weight:stroke+2.5,color:'#0f1924',opacity:.75,interactive:false}).addTo(g);
-        obj=L.polyline(path,{weight:stroke,color:active?colors.back:blocked?colors.road:'#e3ebf1',
+        obj=L.polyline(path,{weight:stroke,color:active?accent:blocked?colors.road:'#e3ebf1',
            opacity:active||blocked?1:.76,dashArray:blocked&&!active?'9 5':null});
       }else if(isBuilding){
         const lost=isLost(p,mode);
         let color=p.eligible?(lost?colors.lost:colors.open):colors.unknown;
         if(errors&&!p.eligible)color='#52616a';
         if(errors&&p.eligible)color=p.isolated===p.reference_isolated?'#91a6b0':p.isolated?colors.lost:colors.missed;
-        if(reconnected.has(id))color=colors.back;
+        if(reconnected.has(id))color=accent;
         obj=L.polygon(coords.map(r=>r.map(point)),{color:active?'white':color,weight:active?3:1.5,
           fillColor:color,fillOpacity:reconnected.has(id)?.93:!p.eligible?.13:lost?.70:.36});
       }else{
@@ -112,7 +113,7 @@ export default function MapView({data,mode,selection,highlight,onInspect,errors}
   </div>
   {show&&<div className="legend floating">
     {legend.map(([color,txt])=><span key={txt}><i style={{background:color}}/>{txt}</span>)}
-    <span><b/>Blocked</span>{selection&&<span><i style={{background:colors.back}}/>Reopening</span>}
+    <span><b/>Blocked</span>{selection&&<span><i style={{background:accent}}/>{selection.closure?'New loss':'Reopening'}</span>}
   </div>}
   {inspected&&show&&<div className="inspect floating"><div><strong>{inspected.id}</strong> · {words(inspected,mode)}
     {inspected.kind!=='exits'&&<small>Flood score {inspected.score.toFixed(2)} · Label {inspected.reference?'flooded':'dry'}</small>}

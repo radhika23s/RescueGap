@@ -59,13 +59,17 @@ def loss(logits, mask, y):
     return bce + 1 - dice.mean()
 
 
-def run(epochs=14, predict_only=False):
+def run(epochs=14, predict_only=False, checkpoint=None):
     torch.manual_seed(31)
     torch.set_num_threads(4)
     random.seed(31)
     rows = json.loads(Path('work/manifest.json').read_text())
     model = Decoder()
     saved = Path('work/decoder.pt')
+    if predict_only:
+        saved = checkpoint or Path('checkpoints/resnet34-decoder.pt')
+    elif checkpoint:
+        raise ValueError('--checkpoint requires --predict-only')
     if not predict_only:
         train = list(samples(r['key'] for r in rows if r['split'] == 'train'))
         validation = list(samples(r['key'] for r in rows if r['split'] == 'validation'))
@@ -104,4 +108,5 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('--epochs', type=int, default=14)
     parser.add_argument('--predict-only', action='store_true')
+    parser.add_argument('--checkpoint', type=Path, help='Decoder weights for prediction')
     run(**vars(parser.parse_args()))

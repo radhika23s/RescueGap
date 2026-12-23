@@ -15,7 +15,7 @@ class Access:
         self.before = self.reachable(set())
 
     def reachable(self, blocked):
-        """BFS from every destination. Distinct segment IDs preserve parallel roads."""
+        """Traverse from all destinations. Distinct segment IDs preserve parallel roads."""
         visited = self.exits & set(self.graph)
         stack = list(visited)
         while stack:
