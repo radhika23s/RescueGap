@@ -1,0 +1,170 @@
+{
+  "thresholds": {
+    "roads": 0.85,
+    "buildings": 0.85
+  },
+  "validation": {
+    "metrics": {
+      "roads": {
+        "tp": 276,
+        "fp": 123,
+        "fn": 92,
+        "precision": 0.69173,
+        "recall": 0.75,
+        "f1": 0.71969,
+        "iou": 0.56212
+      },
+      "buildings": {
+        "tp": 309,
+        "fp": 163,
+        "fn": 65,
+        "precision": 0.65466,
+        "recall": 0.8262,
+        "f1": 0.7305,
+        "iou": 0.57542
+      },
+      "isolation": {
+        "tp": 302,
+        "fp": 206,
+        "fn": 25,
+        "precision": 0.59449,
+        "recall": 0.92355,
+        "f1": 0.72335,
+        "iou": 0.5666
+      },
+      "flood_only": {
+        "tp": 271,
+        "fp": 199,
+        "fn": 56,
+        "precision": 0.5766,
+        "recall": 0.82875,
+        "f1": 0.68005,
+        "iou": 0.51521
+      },
+      "all_open": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 327,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "iou": 0.0
+      },
+      "pixels_roads": {
+        "tp": 13622,
+        "fp": 6485,
+        "fn": 3899,
+        "precision": 0.67748,
+        "recall": 0.77747,
+        "f1": 0.72404,
+        "iou": 0.56744
+      },
+      "pixels_buildings": {
+        "tp": 21246,
+        "fp": 12194,
+        "fn": 4065,
+        "precision": 0.63535,
+        "recall": 0.8394,
+        "f1": 0.72326,
+        "iou": 0.56648
+      },
+      "disagreement": 0.23452
+    },
+    "sample": {
+      "tiles": 19,
+      "buildings": 989,
+      "roads": 1177,
+      "eligible": 985,
+      "dry_lost": 20,
+      "off_frontage": 0,
+      "no_exit": 0
+    },
+    "top5": {
+      "ranked": 32,
+      "random": 9.14,
+      "longest": 3
+    }
+  },
+  "test": {
+    "metrics": {
+      "roads": {
+        "tp": 156,
+        "fp": 189,
+        "fn": 262,
+        "precision": 0.45217,
+        "recall": 0.37321,
+        "f1": 0.40891,
+        "iou": 0.257
+      },
+      "buildings": {
+        "tp": 215,
+        "fp": 267,
+        "fn": 476,
+        "precision": 0.44606,
+        "recall": 0.31114,
+        "f1": 0.36658,
+        "iou": 0.22443
+      },
+      "isolation": {
+        "tp": 145,
+        "fp": 102,
+        "fn": 519,
+        "precision": 0.58704,
+        "recall": 0.21837,
+        "f1": 0.31833,
+        "iou": 0.1893
+      },
+      "flood_only": {
+        "tp": 202,
+        "fp": 194,
+        "fn": 462,
+        "precision": 0.5101,
+        "recall": 0.30422,
+        "f1": 0.38113,
+        "iou": 0.23543
+      },
+      "all_open": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 664,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "iou": 0.0
+      },
+      "pixels_roads": {
+        "tp": 12182,
+        "fp": 18456,
+        "fn": 21303,
+        "precision": 0.39761,
+        "recall": 0.3638,
+        "f1": 0.37996,
+        "iou": 0.23454
+      },
+      "pixels_buildings": {
+        "tp": 11184,
+        "fp": 25101,
+        "fn": 24116,
+        "precision": 0.30823,
+        "recall": 0.31683,
+        "f1": 0.31247,
+        "iou": 0.18516
+      },
+      "disagreement": 0.27023
+    },
+    "sample": {
+      "tiles": 64,
+      "buildings": 2717,
+      "roads": 1936,
+      "eligible": 2298,
+      "dry_lost": 82,
+      "off_frontage": 8,
+      "no_exit": 0
+    },
+    "top5": {
+      "ranked": 35,
+      "random": 16.95,
+      "longest": 18
+    }
+  }
+}
