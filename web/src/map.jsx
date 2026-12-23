@@ -6,11 +6,11 @@ import {Plus,Minus,Maximize,Layers,EyeOff,X,ChevronsLeftRight,LocateFixed} from 
 const colors={open:'#5af5de',lost:'#ff8160',road:'#ffbe48',back:'#b9ff44',unknown:'#d3d8e0',missed:'#d4a4ff'};
 const point=([x,y])=>[y,x];
 const keyOf=(f)=>f.properties.id;
-export const isLost=(p,mode)=>mode==='predicted'?p.isolated:p.reference_isolated;
+const isLost=(p,mode)=>mode==='predicted'?p.isolated:p.reference_isolated;
 const words=(p,mode)=>{
  if(p.kind==='roads')return (p[mode]?'Assumed blocked':'Assumed open')+' · '+Math.round(p.length_m)+' m';
  if(p.kind==='exits')return 'Tile boundary exit';
- return !p.eligible?'Access unknown':isLost(p,mode)?'Modelled access lost':'Modelled access retained';
+ return !p.eligible?'Access unknown':isLost(p,mode)?'Cut off in this simulation':'Connected to the map edge';
 };
 export default function MapView({data,mode,selection,highlight,onInspect,errors}){
  const accent=selection?.closure?'#ec91ff':colors.back;
@@ -95,7 +95,7 @@ export default function MapView({data,mode,selection,highlight,onInspect,errors}
  useEffect(()=>{setShow(true);if(!selection)home.current()},[selection,mode,errors]);
  const inspected=data.features.find(f=>keyOf(f)===highlight)?.properties;
  const legend=errors?[[colors.missed,'Missed'],[colors.lost,'False alarm'],['#91a6b0','Agreement']]:
-   [[colors.lost,'Isolated'],[colors.open,'Connected'],[colors.unknown,'Unknown']];
+   [[colors.lost,'Cut off'],[colors.open,'Connected'],[colors.unknown,'Unknown']];
  return <section className="mapArea" aria-label="Interactive satellite map">
   <div ref={host} className="leaf"/>
   <div className="mapTop">
@@ -116,8 +116,8 @@ export default function MapView({data,mode,selection,highlight,onInspect,errors}
     <span><b/>Blocked</span>{selection&&<span><i style={{background:accent}}/>{selection.closure?'New loss':'Reopening'}</span>}
   </div>}
   {inspected&&show&&<div className="inspect floating"><div><strong>{inspected.id}</strong> · {words(inspected,mode)}
-    {inspected.kind!=='exits'&&<small>Flood score {inspected.score.toFixed(2)} · Label {inspected.reference?'flooded':'dry'}</small>}
-    {inspected.kind==='buildings'&&<small>Road link {inspected.frontage||'unknown'} · Access {inspected.reference_isolated===inspected.isolated?'matches labels':'differs from labels'}</small>}
+    {inspected.kind!=='exits'&&<small>AI estimate {inspected.predicted?'flooded':'dry'} (score {inspected.score.toFixed(2)}) · Marked {inspected.reference?'flooded':'dry'}</small>}
+    {inspected.kind==='buildings'&&<small>Nearest road {inspected.frontage||'unknown'} · {inspected.eligible?(inspected.reference_isolated===inspected.isolated?'Both maps agree on access':'Maps disagree on access'):'Access unknown'}</small>}
    </div><button title="Close details" aria-label="Close details" onClick={()=>{onInspect(null)}}><X/></button></div>}
   <div className="credit">SpaceNet 8 · Maxar · © OpenStreetMap contributors · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">CC BY-SA 4.0</a></div>
  </section>

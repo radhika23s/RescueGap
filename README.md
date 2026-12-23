@@ -16,12 +16,12 @@ RescueGap compares satellite images before and after a flood, then simulates wha
 
 Download [RescueGap.html](demo/RescueGap.html) using GitHub’s **Download raw file** button. Open the saved file in a browser. All six examples are embedded, so the map works offline without a GPU or API key.
 
-1. **Spot a model error.** On Louisiana tile `2-18-60`, switch from **Model** to **Labels**. Of the 77 buildings with pre-flood access, the model flags 41 as cut off and calls 16 of those dry. SpaceNet marks all 77 as flooded (0 dry), and the road labels put all 77 in the cut-off group. For those 16, the model got the access loss right and the flood status wrong. It also missed 36 other access losses. Switch back to **Model** for the next step.
+1. **Spot a model error.** On Louisiana tile `2-18-60`, switch from **AI estimate** to **Human-marked answer**. Of the 77 buildings with pre-flood access, the model flags 41 as cut off and calls 16 of those dry. SpaceNet marks all 77 as flooded (0 dry), and the road labels put all 77 in the cut-off group. For those 16, the model got the access loss right and the flood status wrong. It also missed 36 other access losses. Switch back to **AI estimate** for the next step.
 2. **Challenge an assumption.** Choose **Closures** and select `R025`. If this road is actually blocked, another 13 buildings lose access in the model. The scenario is hypothetical.
 3. **Try a joint intervention.** On German tile `0-40-61`, reopening `R057` reconnects three buildings in the simulation. Under **Road pairs**, reopening `R056` and `R057` together reconnects nine. Six of them require both roads.
-4. **See a failure.** On Louisiana tile `2-16-49`, switch from **Model** to **Labels**. The count rises from zero to 147. Open **Evaluation** to see results across all 64 test tiles.
+4. **See a failure.** On Louisiana tile `2-16-49`, switch from **AI estimate** to **Human-marked answer**. The count rises from zero to 147. Open **Evaluation** to see results across all 64 test tiles.
 
-The imagery controls change the photograph. **Model** and **Labels** change the flood states used by the graph. **Export GeoJSON** downloads both sets of results and the scenario lists for the active tile. Building and road IDs are local to each tile.
+The imagery controls change the photograph. **AI estimate** uses predicted flooding. **Human-marked answer** uses the flooding people marked in SpaceNet. In both views, the app simulates road access. **How it works** explains the steps. **Export GeoJSON** downloads both sets of results and the scenario lists for the active tile. Building and road IDs are local to each tile.
 
 ## What the test showed
 
